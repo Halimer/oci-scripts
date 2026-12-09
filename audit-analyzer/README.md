@@ -17,7 +17,7 @@ This script may take some time to run, especially across larger date ranges or t
 
 ## Help Documentation
 ```
-usage: analyze-oci-audit.py [-h] [-t CONFIG_PROFILE] [-i FILE_NAME] --startdate STARTDATE --enddate ENDDATE [--allfields] [--userid USERID] [-ip] [-dt]
+usage: analyze-oci-audit.py [-h] [-t CONFIG_PROFILE] [-i FILE_NAME] --startdate STARTDATE --enddate ENDDATE [--allfields] [--userid USERID] [-ip] [-dt] [-st]
 
 options:
   -h, --help            show this help message and exit
@@ -30,6 +30,7 @@ options:
   --userid USERID       User OCID example: ocid1.user.oc1..
   -ip                   Use Instance Principals for Authentication
   -dt                   Use Delegation Token for Authentication
+  -st                   Authenticate using Security Token
   ```
 
 ## Usage Examples
@@ -55,6 +56,12 @@ options:
 `--allfields` is intended for full-tenancy exports and cannot be used with `--userid`. It queries audit records one day at a time and may take significantly longer than the standard all-records export, especially for larger date ranges or busy tenancies.
 
 ### Running on Local Machine
+For session authentication, first create an OCI CLI session with `oci session authenticate` and use the resulting profile, which must contain `security_token_file`, `key_file`, `tenancy`, and `region`. Renew an expired session with `oci session refresh --profile PROFILE`, or authenticate again if it cannot be refreshed.
+
+```python3 analyze-oci-audit.py -st -t PROFILE --startdate 2024-12-02 --enddate 2024-12-03 --userid ocid1.user.oc1..```
+
+If `-t` is omitted, the `DEFAULT` profile is used. If multiple authentication flags are supplied, precedence is `-ip`, then `-dt`, then `-st`.
+
 1. Source the environment:
 ```source oci_scripts_venv/bin/activate```
 1. Run the script for a single user's log records:
