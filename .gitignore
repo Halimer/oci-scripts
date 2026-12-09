@@ -8,3 +8,6 @@
 *.txt
 *.env
 *.json
+*.zip
+*.xlsx
+*.ndjson
