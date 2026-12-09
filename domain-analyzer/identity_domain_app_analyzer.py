@@ -209,7 +209,7 @@ class analyze_audit:
             file_name = tenancy_name + "_" + file_subject + "_" + self.__current_datetime_str
             file_name = (file_name.replace(" ", "_")
                             ).replace(".", "-") + ".csv"
-            file_path = os.path.join(file_name)
+            file_path = os.path.abspath(file_name)
 
             # add start_date to each dictionary
             result = [dict(item, extract_date=self.__current_datetime_str)
@@ -465,6 +465,7 @@ class analyze_audit:
                     "id" : app.id,
                     "domain_name" : domain['display_name'],
                     "display_name" : app.display_name,
+                    "app_active" : app.active,
                     "description" : app.description,
                     "app_client_id" : app.name,
                     "app_client_type" : app.client_type,

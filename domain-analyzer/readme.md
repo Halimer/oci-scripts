@@ -2,6 +2,8 @@
 ## Overview
 This python scripts collects all apps in a identity domain and outputs a CSV and JSON (coming soon).
 
+The CSV's `app_active` column indicates whether an app is enabled for runtime services such as OAuth and SAML. `True` means enabled, `False` means disabled, and a blank value means the status was not returned. It does not indicate recent usage.
+
 ## Setup
 1. Download identity_domain_app_analyzer.py: [https://raw.githubusercontent.com/Halimer/oci-scripts/refs/heads/identity-domain-oauth-collector/domain-analyzer/identity_domain_app_analyzer.py](https://raw.githubusercontent.com/Halimer/oci-scripts/refs/heads/identity-domain-oauth-collector/domain-analyzer/identity_domain_app_analyzer.py)
 ```
