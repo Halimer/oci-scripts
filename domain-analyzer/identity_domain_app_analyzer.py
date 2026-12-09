@@ -497,10 +497,10 @@ class analyze_audit:
 
 ##########################################################################
 # Create signer for Authentication
-# Input - config_profile and is_instance_principals and is_delegation_token
+# Input - config profile and authentication flags
 # Output - config and signer objects
 ##########################################################################
-def create_signer(config_profile, is_instance_principals, is_delegation_token):
+def create_signer(config_profile, is_instance_principals, is_delegation_token, is_security_token=False):
 
     # if instance principals authentications
     if is_instance_principals:
@@ -545,6 +545,22 @@ def create_signer(config_profile, is_instance_principals, is_delegation_token):
         except Exception:
             raise
 
+    elif is_security_token:
+        config = oci.config.from_file(
+            oci.config.DEFAULT_LOCATION,
+            (config_profile if config_profile else oci.config.DEFAULT_PROFILE)
+        )
+        try:
+            token_file = config['security_token_file']
+            key_file = config['key_file']
+        except KeyError as e:
+            raise SystemExit(f"Missing session profile setting: {e.args[0]}") from e
+        with open(token_file, 'r') as f:
+            token = f.read()
+        private_key = oci.signer.load_private_key_from_file(key_file)
+        signer = oci.auth.signers.SecurityTokenSigner(token, private_key)
+        return config, signer
+
     # -----------------------------
     # config file authentication
     # -----------------------------
@@ -574,6 +590,7 @@ def execute_identity_report():
  # parser.add_argument('--region', default="all", dest='region', help='Region to query to a single region default is all regions.')
     parser.add_argument('-ip', action='store_true', default=False, dest='is_instance_principals', help='Use Instance Principals for Authentication')
     parser.add_argument('-dt', action='store_true', default=False, dest='is_delegation_token', help='Use Delegation Token for Authentication')
+    parser.add_argument('-st', action='store_true', default=False, dest='is_security_token', help='Authenticate using Security Token')
 
     cmd = parser.parse_args()
 
@@ -583,7 +600,7 @@ def execute_identity_report():
     start_datetime_str = str(start_datetime.strftime("%Y-%m-%dT%H:%M:%SZ"))
     
     print("Start time is: " + start_datetime_str)
-    config, signer = create_signer(cmd.config_profile, cmd.is_instance_principals, cmd.is_delegation_token)
+    config, signer = create_signer(cmd.config_profile, cmd.is_instance_principals, cmd.is_delegation_token, cmd.is_security_token)
 
     analyze = analyze_audit(config=config, signer=signer, proxy=None)
     analyze.collect_apps()
